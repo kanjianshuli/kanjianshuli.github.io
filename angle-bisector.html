@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>角平分线上的动点 P ｜ |AP − BP| 的最大值</title>
+<style>
+  :root{
+    --paper:#f4f0e7;
+    --card:#fffdf8;
+    --ink:#1b2430;
+    --ink-2:#3c4757;
+    --muted:#727b89;
+    --line:#e7e0d2;
+    --blue:#2f6fed;
+    --blue-deep:#1e4fd0;
+    --orange:#e8590c;
+    --teal:#078463;
+    --violet:#8b7fd4;
+    --radius:20px;
+    --shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(27,36,48,.05), 0 22px 44px -30px rgba(27,36,48,.38);
+    --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    color:var(--ink);
+    font-family:var(--sans);
+    background:
+      radial-gradient(1100px 620px at 84% -8%, #e9f0ff 0%, rgba(233,240,255,0) 62%),
+      radial-gradient(900px 620px at -12% 26%, #faeedd 0%, rgba(250,238,221,0) 58%),
+      var(--paper);
+    min-height:100vh;
+  }
+  .page{max-width:1200px;margin:0 auto;padding:46px 28px 76px}
+  .eyebrow{
+    display:flex;align-items:center;gap:11px;
+    font-size:11.5px;font-weight:700;letter-spacing:.18em;
+    color:var(--muted);text-transform:uppercase;
+  }
+  .eyebrow::before{content:"";width:28px;height:2px;border-radius:2px;background:var(--blue)}
+  h1{
+    font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;
+    font-size:clamp(32px,4vw,46px);
+    line-height:1.16;letter-spacing:.01em;
+    margin:16px 0 12px;font-weight:700;
+  }
+  h1 em{font-style:italic;color:var(--blue-deep);font-family:Georgia,"Times New Roman",serif}
+  .lede{max-width:760px;margin:0;font-size:16px;line-height:1.8;color:var(--ink-2)}
+  .lede b{color:var(--ink)}
+  .lede i,.problem i{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:var(--violet)}
+
+  .problem{
+    display:flex;gap:14px;align-items:flex-start;
+    margin-top:26px;padding:15px 20px;
+    background:rgba(255,253,248,.8);
+    border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);
+  }
+  .problem .tag{
+    flex:none;margin-top:1px;padding:3px 9px;border-radius:7px;
+    background:#eef4ff;color:var(--blue-deep);
+    font-size:11.5px;font-weight:700;letter-spacing:.08em;
+  }
+  .problem p{margin:0;font-size:15px;line-height:1.75;color:var(--ink-2)}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:22px;align-items:start;margin-top:22px}
+  @media (max-width:1000px){ .layout{grid-template-columns:1fr} }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+  .card-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:2px 2px 12px}
+  .card-head h2{margin:0;font-size:15px;letter-spacing:.02em}
+  .hint{font-size:12px;color:var(--muted);white-space:nowrap}
+
+  /* ---------- stage ---------- */
+  .stage{padding:16px 16px 12px}
+  .stage-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 4px 6px}
+  .stage-head h2{margin:0;font-size:15px}
+  .stage-wrap{margin:0 -2px}
+  #scene{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+  #scene.dragging{cursor:grabbing}
+
+  #scene text{font-family:var(--sans)}
+  #grid line{stroke:#1b2430;stroke-opacity:.055;stroke-width:1}
+  #triFill{fill:rgba(47,111,237,.05);stroke:none}
+  #scene .edge{stroke:#2b3644;stroke-width:1.7;opacity:.78;stroke-linecap:round}
+  #lLine{stroke:var(--violet);stroke-width:1.9;stroke-dasharray:8 7;opacity:.85}
+  #bisArcs,#rightAngle{fill:none;stroke:var(--violet);stroke-width:1.2;opacity:.55}
+  #reflLine{stroke:#8a94a6;stroke-width:1.3;stroke-dasharray:4 5;opacity:.9}
+  #mDot{fill:#8a94a6}
+  #abdBand{stroke:var(--teal);stroke-width:12;opacity:.15;stroke-linecap:round}
+  #abdLine{stroke:var(--teal);stroke-width:3;stroke-linecap:round}
+  #segAP{stroke:var(--blue);stroke-width:3;stroke-linecap:round}
+  #segArP{stroke:var(--blue);stroke-width:3;stroke-dasharray:8 7;stroke-linecap:round}
+  #segBP{stroke:var(--orange);stroke-width:3;stroke-linecap:round}
+  #staticPts circle{stroke-width:2.6}
+  .c-c{fill:var(--ink);stroke:var(--card)}
+  .c-a,.c-ar{fill:var(--card);stroke:var(--blue)}
+  .c-b{fill:var(--card);stroke:var(--orange)}
+  #pDot{fill:var(--blue);stroke:var(--card);stroke-width:2.6}
+  #pHalo{fill:var(--blue);opacity:.12;animation:halo 2.8s ease-in-out infinite}
+  @keyframes halo{0%,100%{opacity:.10}50%{opacity:.22}}
+  #pGroup{cursor:grab}
+  #pGroup:hover #pHalo{opacity:.3}
+
+  .lbl{font-size:17px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+  .l-blue{fill:var(--blue-deep)}
+  .l-orange{fill:#c4490a}
+  .l-violet{fill:var(--violet);font-style:italic;font-size:19px}
+  .num-lbl{font-size:13.5px;font-weight:700;fill:var(--teal);paint-order:stroke;stroke:var(--card);stroke-width:5px}
+  .dim{font-size:12.5px;font-weight:600;fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:4px 6px 2px;font-size:11.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .ln{display:inline-block;width:20px;height:0;border-top:2.5px solid var(--blue);border-radius:2px}
+  .ln.dashed{border-top-style:dashed}
+  .ln.orange{border-color:var(--orange)}
+  .ln.teal{border-top-width:4px;border-color:var(--teal)}
+  .ln.violet{border-color:var(--violet);border-top-style:dashed}
+
+  .controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px 4px 2px}
+  button{
+    font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:8px 15px;cursor:pointer;
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease, color .16s ease;
+  }
+  button:hover{border-color:#cfc5b2;transform:translateY(-1px);box-shadow:0 8px 16px -12px rgba(27,36,48,.5)}
+  button:active{transform:translateY(0)}
+  button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  button.primary.active{background:var(--blue);border-color:var(--blue)}
+  button.ghost{background:transparent}
+  button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+  .slider-row{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 6px 2px;border-top:1px dashed var(--line)}
+  .slider-row label{font-size:12px;color:var(--muted);white-space:nowrap}
+  .slider-row output{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;flex:1;height:5px;border-radius:99px;
+    background:linear-gradient(90deg,#c9d8ff,var(--blue));outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:#fff;border:3px solid var(--blue);box-shadow:0 2px 6px rgba(27,36,48,.25);
+  }
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--blue)}
+  input[type=range]:focus-visible{box-shadow:0 0 0 4px rgba(47,111,237,.18)}
+
+  /* ---------- side ---------- */
+  .side{display:flex;flex-direction:column;gap:22px}
+  .data{padding:18px 18px 16px}
+  .rows{display:flex;flex-direction:column}
+  .row{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:none}
+  .swatch{width:13px;height:4px;border-radius:2px;background:var(--blue)}
+  .swatch.dash{background:repeating-linear-gradient(90deg,var(--blue) 0 4px,transparent 4px 7px)}
+  .swatch.orange{background:var(--orange)}
+  .name{font-size:13.5px;color:var(--ink-2)}
+  .name small{font-size:11px;color:var(--muted);margin-left:4px}
+  .val{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .note-eq{margin:8px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.5}
+
+  .diff{margin-top:14px;padding:15px 16px 14px;border-radius:15px;border:1px solid #e3e9fa;background:linear-gradient(180deg,#f6f8ff 0%,#fffdfa 100%)}
+  .diff-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .diff-top span{font-size:12.5px;color:var(--muted)}
+  .diff-top strong{font-size:36px;line-height:1;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .2s ease}
+  .diff-top strong.is-max{color:var(--teal)}
+  .diff-top strong.is-min{color:var(--blue-deep)}
+  .bar{position:relative;height:8px;margin:16px 0 20px;border-radius:99px;background:#e8ebf3}
+  .bar-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#a3bcff,var(--blue));transition:width .1s linear}
+  .bar::after{content:"";position:absolute;right:0;top:-3px;bottom:-3px;border-right:2px dashed var(--teal);border-radius:2px}
+  .bar-max{position:absolute;right:0;bottom:-19px;font-size:10px;font-weight:700;color:var(--teal);letter-spacing:.02em}
+  .status{margin:4px 0 0;min-height:56px;font-size:12.5px;line-height:1.65;color:var(--muted)}
+  .status b{color:var(--ink)}
+  .status.max b{color:#0a7d5f}
+  .status.min b{color:var(--blue-deep)}
+
+  .steps-card{padding:18px 18px 14px}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .step{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:7px 9px;border-radius:11px;transition:background .2s ease}
+  .step .n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#f1ede3;color:var(--muted);font-size:11px;font-weight:700;transition:background .2s ease,color .2s ease}
+  .step p{margin:0;font-size:12.5px;line-height:1.62;color:var(--ink-2)}
+  .step b{color:var(--ink)}
+  .step.active{background:#edf3ff}
+  .step.active .n{background:var(--blue);color:#fff}
+
+  /* ---------- graph ---------- */
+  .graph-card{margin-top:22px;padding:18px 18px 12px}
+  #graph{display:block;width:100%;height:auto}
+  .g-grid{stroke:#e8e2d6;stroke-width:1}
+  .g-axis{stroke:#cec6b6;stroke-width:1.4}
+  .g-ref{stroke:var(--teal);stroke-width:1.6;stroke-dasharray:6 6;opacity:.8}
+  .g-tick{font-size:12px;fill:var(--muted);font-variant-numeric:tabular-nums}
+  .g-cap{font-size:12px;fill:var(--muted);letter-spacing:.02em}
+  .g-lbl{font-size:12.5px;font-weight:700;fill:var(--teal)}
+  .g-curve{fill:none;stroke:var(--blue);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+  .g-area{fill:url(#gfill);stroke:none}
+  .g-dot{fill:var(--teal);stroke:#fff;stroke-width:2}
+  .g-dot.min{fill:var(--blue)}
+  .g-vline{stroke:var(--blue);stroke-width:1.2;stroke-dasharray:3 4;opacity:.5}
+  .g-now-dot{fill:var(--blue);stroke:#fff;stroke-width:2.4}
+  .g-ann{font-size:12.5px;font-weight:650;fill:var(--ink-2);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+
+  /* ---------- verdict ---------- */
+  .verdict{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+  .verdict.single{grid-template-columns:1fr}
+  @media (max-width:760px){ .verdict{grid-template-columns:1fr} }
+  .v-card{position:relative;overflow:hidden;padding:22px 24px 20px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .v-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--teal)}
+  .v-card.alt::before{background:var(--blue)}
+  .v-top{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+  .v-tag{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:var(--muted)}
+  .v-num{font-family:Georgia,"Times New Roman",serif;font-size:42px;line-height:1;font-weight:700;color:var(--teal)}
+  .v-card.alt .v-num{color:var(--blue-deep)}
+  .v-card p{margin:7px 0;font-size:13.5px;line-height:1.78;color:var(--ink-2)}
+  .v-card b{color:var(--ink)}
+  .footnote{margin:20px 2px 0;font-size:12px;line-height:1.75;color:var(--muted)}
+  .footnote b{color:var(--ink-2)}
+
+  @media (prefers-reduced-motion:reduce){
+    #pHalo{animation:none}
+    *{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="eyebrow">初中几何 · 轴对称与最值</div>
+    <h1>角平分线上的动点 <em>P</em></h1>
+    <p class="lede">
+      在 Rt△ACB 中，∠ACB = 90°，CA = 6，CB = 8。点 P 在 ∠ACB 的平分线所在的直线 <i>l</i> 上运动。
+      拖动 P，观察 <b>|AP − BP|</b> 的变化，再用对称点 A′ 解释它为什么最大是 2。
+    </p>
+    <div class="problem">
+      <span class="tag">题目</span>
+      <p>如图，Rt△ACB 中，∠ACB = 90°，CA = 6，CB = 8，P 是 ∠ACB 平分线所在直线 <i>l</i> 上的动点，求 |AP − BP| 的最大值。</p>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="card stage" aria-label="可拖动的几何图形">
+      <div class="stage-head">
+        <h2>拖动 P 点</h2>
+        <span class="hint">点击图中任意位置也能移动 P</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="scene" viewBox="-48 76 652 636" role="img"
+             aria-label="直角三角形 ACB，CA 等于 6，CB 等于 8，P 在角平分线所在的直线 l 上，A 的对称点 A′ 落在 CB 上">
+          <g id="grid"></g>
+          <polygon id="triFill"></polygon>
+          <g class="edges">
+            <line id="edgeCA"></line>
+            <line id="edgeCB"></line>
+            <line id="edgeAB"></line>
+          </g>
+          <line id="lLine"></line>
+          <path id="rightAngle"></path>
+          <text id="lLabel" class="lbl l-violet" text-anchor="start">l</text>
+          <line id="reflLine"></line>
+          <circle id="mDot" r="3.2"></circle>
+          <line id="segAP"></line>
+          <line id="segBP"></line>
+          <line id="segArP"></line>
+          <line id="abdBand"></line>
+          <line id="abdLine"></line>
+          <text id="abdLabel" class="num-lbl" text-anchor="middle">A′B = 2</text>
+          <g id="staticPts"></g>
+          <g id="pGroup">
+            <circle id="pHalo" r="20"></circle>
+            <circle id="pDot" r="7"></circle>
+            <text id="pLabel" class="lbl l-blue" text-anchor="start">P</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="legend" aria-hidden="true">
+        <span><i class="ln"></i>AP</span>
+        <span><i class="ln dashed"></i>A′P</span>
+        <span><i class="ln orange"></i>BP</span>
+        <span><i class="ln teal"></i>A′B = CB − CA′ = 2</span>
+        <span><i class="ln violet"></i>l（角平分线）</span>
+      </div>
+
+      <div class="controls">
+        <button type="button" id="btnAuto" class="primary">▶ 自动演示</button>
+        <button type="button" id="btnC">P → C（取等）</button>
+        <button type="button" id="btnEq">P → AP = BP</button>
+        <button type="button" id="btnReset" class="ghost">重置</button>
+      </div>
+
+      <div class="slider-row">
+        <label for="tRange">沿 <i style="font-family:Georgia,serif;color:var(--violet)">l</i> 移动 P</label>
+        <input id="tRange" type="range" min="-2.2" max="9" step="0.01" value="4.2" aria-label="P 在角平分线上的位置" />
+        <output id="tOut">t = 4.20</output>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card data">
+        <div class="card-head">
+          <h2>实时读数</h2>
+          <span class="hint">拖动时同步变化</span>
+        </div>
+        <div class="rows">
+          <div class="row"><span class="swatch"></span><span class="name">AP</span><span class="val" id="vAP">0.00</span></div>
+          <div class="row"><span class="swatch dash"></span><span class="name">A′P <small>对称点连线</small></span><span class="val" id="vArP">0.00</span></div>
+          <div class="row"><span class="swatch orange"></span><span class="name">BP</span><span class="val" id="vBP">0.00</span></div>
+        </div>
+        <p class="note-eq">由轴对称，无论 P 在哪里，都有 AP = A′P。</p>
+
+        <div class="diff">
+          <div class="diff-top"><span>|AP − BP|</span><strong id="vDiff">0.00</strong></div>
+          <div class="bar"><div class="bar-fill" id="barFill"></div><span class="bar-max">A′B = 2</span></div>
+          <p class="status" id="status">由对称，|AP − BP| = |A′P − BP| ≤ A′B = 2。拖动 P，看看什么时候取到最大值。</p>
+        </div>
+      </section>
+
+      <section class="card steps-card">
+        <div class="card-head">
+          <h2>为什么？</h2>
+          <span class="hint">对称 · 三角形不等式</span>
+        </div>
+        <ol class="steps">
+          <li class="step" id="st1"><span class="n">1</span><p>作 A 关于 <i>l</i> 的对称点 A′。因为 <i>l</i> 是角平分线，A′ 恰好落在 CB 上，且 CA′ = CA = 6。</p></li>
+          <li class="step" id="st2"><span class="n">2</span><p>由轴对称，<b>AP = A′P</b>，于是 <b>|AP − BP| = |A′P − BP|</b>。</p></li>
+          <li class="step" id="st3"><span class="n">3</span><p>三角形两边之差小于第三边：<b>|A′P − BP| ≤ A′B</b>，而 A′B = CB − CA′ = 8 − 6 = <b>2</b>。</p></li>
+          <li class="step" id="st4"><span class="n">4</span><p>当 P 与 C 重合时，A′、P、B 三点共线，<b>取等号</b>：<b>最大值 = 2</b>。</p></li>
+        </ol>
+      </section>
+    </aside>
+  </main>
+
+  <section class="card graph-card">
+    <div class="card-head">
+      <h2>差值随 P 的位置变化</h2>
+      <span class="hint">最高点 2（P 与 C 重合）</span>
+    </div>
+    <svg id="graph" viewBox="0 0 900 250" role="img" aria-label="函数图像：当 P 沿角平分线所在直线移动时，AP 与 BP 之差在 C 点达到最大值 2；当 P 在 (7,7) 时差值为 0"></svg>
+  </section>
+
+  <section class="verdict single">
+    <article class="v-card">
+      <div class="v-top"><span class="v-tag">最大值</span><span class="v-num">2</span></div>
+      <p><b>|AP − BP| = |A′P − BP| ≤ A′B = CB − CA′ = 8 − 6 = 2。</b></p>
+      <p>当 P 与 C 重合时，A′、P、B 三点共线，等号成立，所以差值的最大值是 <b>2</b>。</p>
+    </article>
+  </section>
+
+  <p class="footnote">
+    拖动 P 到 C 点，看看 |AP − BP| 怎样达到 A′B = 2；也可以直接点「P → C（取等）」。
+  </p>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const S = 48, CX = 96, CY = 566, TMIN = -2.2, TMAX = 9;
+  const sx = x => CX + x * S;
+  const sy = y => CY - y * S;
+
+  const A = { x: 0, y: 6 };
+  const B = { x: 8, y: 0 };
+  const Ar = { x: 6, y: 0 };
+  const M = { x: 3, y: 3 };
+
+  const $ = id => document.getElementById(id);
+  const state = { t: 4.2 };
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const fmt = v => v.toFixed(2);
+
+  let gX = () => 0, gY = () => 0, gVline, gNowDot;
+  let tweenRaf = null, autoRaf = null, auto = null;
+
+  /* ---------- tiny svg helpers ---------- */
+  function mk(tag, attrs, parent) {
+    const el = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function setLine(el, x1, y1, x2, y2) {
+    el.setAttribute('x1', sx(x1));
+    el.setAttribute('y1', sy(y1));
+    el.setAttribute('x2', sx(x2));
+    el.setAttribute('y2', sy(y2));
+  }
+  /* ---------- geometry ---------- */
+  function measured(t) {
+    const AP = Math.hypot(t - A.x, t - A.y);
+    const BP = Math.hypot(t - B.x, t - B.y);
+    const ArP = Math.hypot(t - Ar.x, t - Ar.y);
+    return { AP, BP, ArP, diff: Math.abs(AP - BP) };
+  }
+  const diffAt = t => Math.abs(Math.hypot(t, t - 6) - Math.hypot(t - 8, t));
+
+  /* ---------- static scene ---------- */
+  function buildScene() {
+    const grid = $('grid');
+    for (let i = -2; i <= 10; i++) {
+      mk('line', { x1: sx(i), y1: sy(9.6), x2: sx(i), y2: sy(-2.6) }, grid);
+    }
+    for (let j = -2; j <= 9; j++) {
+      mk('line', { x1: sx(-2.6), y1: sy(j), x2: sx(10.2), y2: sy(j) }, grid);
+    }
+
+    $('triFill').setAttribute('points',
+      sx(0) + ',' + sy(0) + ' ' + sx(8) + ',' + sy(0) + ' ' + sx(0) + ',' + sy(6));
+
+    setLine($('edgeCA'), 0, 0, 0, 6);
+    setLine($('edgeCB'), 0, 0, 8, 0);
+    setLine($('edgeAB'), 8, 0, 0, 6);
+
+    setLine($('lLine'), -2.6, -2.6, 9.75, 9.75);
+    $('lLabel').setAttribute('x', sx(9.75) + 11);
+    $('lLabel').setAttribute('y', sy(9.75) + 6);
+
+    $('rightAngle').setAttribute('d',
+      'M ' + sx(0) + ' ' + sy(0.62) +
+      ' L ' + sx(0.62) + ' ' + sy(0.62) +
+      ' L ' + sx(0.62) + ' ' + sy(0));
+
+    setLine($('reflLine'), 0, 6, 6, 0);
+    $('mDot').setAttribute('cx', sx(M.x));
+    $('mDot').setAttribute('cy', sy(M.y));
+
+    setLine($('abdBand'), 6, 0, 8, 0);
+    setLine($('abdLine'), 6, 0, 8, 0);
+    $('abdLabel').setAttribute('x', sx(7));
+    $('abdLabel').setAttribute('y', sy(0) + 28);
+
+    const pts = $('staticPts');
+    function point(x, y, r, cls, label, dx, dy, anchor, lcls) {
+      mk('circle', { cx: sx(x), cy: sy(y), r: r, class: 'pt ' + cls }, pts);
+      const tx = mk('text', { x: sx(x) + dx, y: sy(y) + dy, class: 'lbl ' + lcls, 'text-anchor': anchor }, pts);
+      tx.textContent = label;
+    }
+    point(0, 0, 5, 'c-c', 'C', -22, 8, 'end', '');
+    point(0, 6, 5.5, 'c-a', 'A', -14, -8, 'end', 'l-blue');
+    point(8, 0, 5.5, 'c-b', 'B', 14, -20, 'start', 'l-orange');
+    point(6, 0, 5.5, 'c-ar', 'A′', -4, 28, 'end', 'l-blue');
+
+    mk('text', { x: sx(4), y: sy(0) - 26, class: 'dim', 'text-anchor': 'middle' }, pts).textContent = 'CB = 8';
+    mk('text', {
+      x: 0, y: 0, class: 'dim', 'text-anchor': 'middle',
+      transform: 'translate(' + (sx(0) - 17) + ' ' + sy(3) + ') rotate(-90)'
+    }, pts).textContent = 'CA = 6';
+  }
+
+  /* ---------- graph ---------- */
+  let graphW = 0;
+
+  function buildGraph() {
+    const svg = $('graph');
+    const W = Math.max(320, Math.round(svg.getBoundingClientRect().width));
+    graphW = W;
+    const H = W < 620 ? 244 : Math.round(clamp(240, W * 0.28, 320));
+    const L = 50, R = 26, T = 24, Bo = 62;
+    const xmin = TMIN, xmax = TMAX, ymax = 2.3;
+    const X = t => L + ((t - xmin) / (xmax - xmin)) * (W - L - R);
+    const Y = v => H - Bo - (v / ymax) * (H - T - Bo);
+    gX = X; gY = Y;
+
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    const defs = mk('defs', null, svg);
+    const grad = mk('linearGradient', { id: 'gfill', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+    mk('stop', { offset: '0%', 'stop-color': '#2f6fed', 'stop-opacity': '0.18' }, grad);
+    mk('stop', { offset: '100%', 'stop-color': '#2f6fed', 'stop-opacity': '0' }, grad);
+
+    [0.5, 1, 1.5, 2].forEach(v => {
+      mk('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: 'g-grid' }, svg);
+    });
+    [-2, 0, 2, 4, 6, 8].forEach(t => {
+      mk('line', { x1: X(t), x2: X(t), y1: Y(0), y2: Y(2.3), class: 'g-grid' }, svg);
+    });
+
+    mk('line', { x1: L, x2: W - R, y1: Y(0), y2: Y(0), class: 'g-axis' }, svg);
+    mk('line', { x1: L, x2: L, y1: Y(0), y2: Y(2.3), class: 'g-axis' }, svg);
+
+    mk('line', { x1: L, x2: W - R, y1: Y(2), y2: Y(2), class: 'g-ref' }, svg);
+    const ref = mk('text', { x: W - R - 4, y: Y(2) - 9, class: 'g-lbl', 'text-anchor': 'end' }, svg);
+    ref.textContent = 'A′B = 2';
+
+    [-2, 0, 2, 4, 6, 8].forEach(t => {
+      const el = mk('text', { x: X(t), y: Y(0) + 23, class: 'g-tick', 'text-anchor': 'middle' }, svg);
+      el.textContent = String(t);
+    });
+    [0, 1, 2].forEach(v => {
+      const el = mk('text', { x: L - 10, y: Y(v) + 4.5, class: 'g-tick', 'text-anchor': 'end' }, svg);
+      el.textContent = String(v);
+    });
+
+    const cy0 = (T + Y(0)) / 2;
+    const yCap = mk('text', {
+      x: 16, y: cy0, class: 'g-cap', 'text-anchor': 'middle',
+      transform: 'rotate(-90 16 ' + cy0 + ')'
+    }, svg);
+    yCap.textContent = '|AP − BP|';
+    const xCap = mk('text', { x: W - R, y: 16, class: 'g-cap', 'text-anchor': 'end' }, svg);
+    xCap.textContent = 't：P 在 l 上的位置';
+
+    const pts = [];
+    const N = 460;
+    for (let i = 0; i <= N; i++) {
+      const t = xmin + (xmax - xmin) * i / N;
+      pts.push([X(t), Y(diffAt(t))]);
+    }
+    const curveD = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const areaD = 'M ' + X(xmin).toFixed(1) + ' ' + Y(0).toFixed(1) + ' ' +
+      curveD.replace(/^M/, 'L') + ' L ' + X(xmax).toFixed(1) + ' ' + Y(0).toFixed(1) + ' Z';
+
+    mk('path', { d: areaD, class: 'g-area' }, svg);
+    mk('path', { d: curveD, class: 'g-curve' }, svg);
+
+    mk('circle', { cx: X(0), cy: Y(2), r: 4.5, class: 'g-dot' }, svg);
+    mk('circle', { cx: X(7), cy: Y(0), r: 4.5, class: 'g-dot min' }, svg);
+
+    const a1 = mk('text', { x: X(0) + 16, y: Y(2) - 12, class: 'g-ann', 'text-anchor': 'start' }, svg);
+    a1.textContent = 'P = C：取到最大值 2';
+    const a2 = mk('text', { x: X(7), y: Y(0) + 46, class: 'g-ann', 'text-anchor': 'middle' }, svg);
+    a2.textContent = 'AP = BP：差值为 0';
+
+    gVline = mk('line', { class: 'g-vline' }, svg);
+    gNowDot = mk('circle', { r: 5.5, class: 'g-now-dot' }, svg);
+  }
+
+  function watchGraph() {
+    if (!('ResizeObserver' in window)) {
+      window.addEventListener('resize', () => {
+        const w = Math.round($('graph').getBoundingClientRect().width);
+        if (Math.abs(w - graphW) > 4) { buildGraph(); render(); }
+      });
+      return;
+    }
+    const ro = new ResizeObserver(entries => {
+      const w = Math.round(entries[0].contentRect.width);
+      if (Math.abs(w - graphW) > 4) { buildGraph(); render(); }
+    });
+    ro.observe($('graph').parentElement);
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    const t = state.t;
+    const m = measured(t);
+    const px = sx(t), py = sy(t);
+
+    setLine($('segAP'), A.x, A.y, t, t);
+    setLine($('segArP'), Ar.x, Ar.y, t, t);
+    setLine($('segBP'), B.x, B.y, t, t);
+
+    $('pHalo').setAttribute('cx', px);
+    $('pHalo').setAttribute('cy', py);
+    $('pDot').setAttribute('cx', px);
+    $('pDot').setAttribute('cy', py);
+
+    const flip = px > 470;
+    let lx = px + (flip ? -20 : 20);
+    let ly = py - 16;
+    let anchor = flip ? 'end' : 'start';
+    if (t > -0.2 && t < 0.5) { lx = px + 20; ly = py + 36; anchor = 'start'; }
+    $('pLabel').setAttribute('x', lx);
+    $('pLabel').setAttribute('y', ly);
+    $('pLabel').setAttribute('text-anchor', anchor);
+
+    $('vAP').textContent = fmt(m.AP);
+    $('vArP').textContent = fmt(m.ArP);
+    $('vBP').textContent = fmt(m.BP);
+    $('vDiff').textContent = fmt(m.diff);
+
+    const atO = t === 0;
+    const atEq = Math.abs(t - 7) < 1e-9;
+
+    $('barFill').style.width = clamp(m.diff / 2 * 100, 0, 100) + '%';
+    $('vDiff').classList.toggle('is-max', atO);
+    $('vDiff').classList.toggle('is-min', atEq);
+
+    const status = $('status');
+    status.classList.toggle('max', atO);
+    status.classList.toggle('min', atEq);
+    if (atO) {
+      status.innerHTML = '<b>取等！</b>P 与 C 重合，A′、P、B 三点共线，<b>|AP − BP| = A′B = 2</b>（最大值）。';
+    } else if (atEq) {
+      status.innerHTML = '此时 <b>AP = BP</b>，<b>|AP − BP| = 0</b>。';
+    } else {
+      status.innerHTML = '由对称，|AP − BP| = |A′P − BP| ≤ A′B = 2。拖动 P，看看什么时候取到最大值。';
+    }
+
+    $('st4').classList.toggle('active', atO);
+
+    $('tOut').textContent = 't = ' + t.toFixed(2);
+    $('tRange').value = t;
+
+    gVline.style.display = m.diff < 0.02 ? 'none' : '';
+    gVline.setAttribute('x1', gX(t));
+    gVline.setAttribute('x2', gX(t));
+    gVline.setAttribute('y1', gY(0));
+    gVline.setAttribute('y2', gY(m.diff));
+    gNowDot.setAttribute('cx', gX(t));
+    gNowDot.setAttribute('cy', gY(m.diff));
+  }
+
+  /* ---------- state ---------- */
+  function setT(v, snap) {
+    let t = clamp(v, TMIN, TMAX);
+    if (snap !== false) {
+      if (Math.abs(t) < 0.08) t = 0;
+      else if (Math.abs(t - 7) < 0.08) t = 7;
+    }
+    state.t = t;
+    render();
+  }
+
+  /* ---------- animation ---------- */
+  function stopAnims() {
+    if (tweenRaf) { cancelAnimationFrame(tweenRaf); tweenRaf = null; }
+    if (autoRaf) { cancelAnimationFrame(autoRaf); autoRaf = null; }
+    if (auto) {
+      auto = null;
+      $('btnAuto').classList.remove('active');
+      $('btnAuto').textContent = '▶ 自动演示';
+    }
+  }
+
+  function tweenTo(target) {
+    stopAnims();
+    const from = state.t;
+    const t0 = performance.now();
+    const dur = 480;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      state.t = from + (target - from) * e;
+      render();
+      if (k < 1) {
+        tweenRaf = requestAnimationFrame(step);
+      } else {
+        tweenRaf = null;
+        setT(target);
+      }
+    };
+    tweenRaf = requestAnimationFrame(step);
+  }
+
+  function startAuto() {
+    stopAnims();
+    const dir = state.t >= TMAX - 0.05 ? -1 : (state.t <= TMIN + 0.05 ? 1 : (state.t > 4.5 ? -1 : 1));
+    auto = { dir: dir, last: performance.now(), hold: 0 };
+    $('btnAuto').classList.add('active');
+    $('btnAuto').textContent = '❚❚ 暂停演示';
+    autoRaf = requestAnimationFrame(stepAuto);
+  }
+
+  function stepAuto(now) {
+    if (!auto) return;
+    const dt = Math.min(0.05, (now - auto.last) / 1000);
+    auto.last = now;
+    if (auto.hold > 0) {
+      auto.hold -= dt;
+      autoRaf = requestAnimationFrame(stepAuto);
+      return;
+    }
+    const next = state.t + auto.dir * dt * 1.15;
+    if ((state.t < 0 && next >= 0) || (state.t > 0 && next <= 0)) {
+      // 每次经过 C 点（最大值）时停一下
+      setT(0, false);
+      auto.hold = 0.9;
+    } else if (next <= TMIN) {
+      setT(TMIN, false);
+      auto.dir = 1;
+      auto.hold = 0.5;
+    } else if (next >= TMAX) {
+      setT(TMAX, false);
+      auto.dir = -1;
+      auto.hold = 0.35;
+    } else {
+      setT(next, false);
+    }
+    autoRaf = requestAnimationFrame(stepAuto);
+  }
+
+  /* ---------- events ---------- */
+  function bind() {
+    const scene = $('scene');
+
+    const toT = e => {
+      const pt = scene.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const q = pt.matrixTransform(scene.getScreenCTM().inverse());
+      return ((q.x - CX) + (CY - q.y)) / (2 * S);
+    };
+
+    scene.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      stopAnims();
+      scene.setPointerCapture(e.pointerId);
+      scene.classList.add('dragging');
+      setT(toT(e));
+    });
+    scene.addEventListener('pointermove', e => {
+      if (!scene.classList.contains('dragging')) return;
+      setT(toT(e));
+    });
+    const end = e => {
+      if (!scene.classList.contains('dragging')) return;
+      scene.classList.remove('dragging');
+      try { scene.releasePointerCapture(e.pointerId); } catch (err) { /* noop */ }
+    };
+    scene.addEventListener('pointerup', end);
+    scene.addEventListener('pointercancel', end);
+
+    $('tRange').addEventListener('input', e => {
+      stopAnims();
+      setT(parseFloat(e.target.value));
+    });
+
+    $('btnAuto').addEventListener('click', () => {
+      if (auto) stopAnims(); else startAuto();
+    });
+    $('btnC').addEventListener('click', () => tweenTo(0));
+    $('btnEq').addEventListener('click', () => tweenTo(7));
+    $('btnReset').addEventListener('click', () => { stopAnims(); tweenTo(4.2); });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') stopAnims();
+    });
+  }
+
+  buildScene();
+  buildGraph();
+  watchGraph();
+  bind();
+  setT(4.2, false);
+})();
+</script>
+</body>
+</html>

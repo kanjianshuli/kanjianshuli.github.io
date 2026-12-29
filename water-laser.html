@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>激光射向水面 · 光点 A、B 动态演示</title>
+<style>
+:root{
+  --ink:#132c3c;
+  --muted:#607687;
+  --line:#dce7ed;
+  --bg:#f1f7f9;
+  --card:#ffffff;
+  --red:#e5484d;
+  --red-deep:#b5323b;
+  --blue:#147b9d;
+  --cyan:#159ec1;
+  --teal:#0f7d76;
+  --amber:#b8732d;
+  --shadow:0 10px 30px rgba(20,57,79,.07);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(900px 500px at 12% -10%,rgba(112,202,226,.20),transparent 60%),
+    radial-gradient(700px 420px at 100% 0%,rgba(255,196,158,.13),transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{
+  outline:3px solid rgba(42,151,190,.55);
+  outline-offset:3px;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1220px;margin:0 auto;padding:30px 28px 42px}
+
+/* Header */
+.hero{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:22px}
+.eyebrow{font-size:11px;letter-spacing:2.4px;font-weight:800;color:var(--teal);margin-bottom:6px}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.25;letter-spacing:-.6px;margin:0 0 8px;font-weight:760}
+.hero p{max-width:760px;margin:0;color:var(--muted);font-size:13.5px}
+.badge{
+  flex:none;margin-top:4px;display:flex;align-items:center;gap:8px;
+  background:#eaf7f4;border:1px solid #cfe9e4;color:#126b65;
+  padding:8px 13px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;
+}
+.badge i{width:7px;height:7px;border-radius:50%;background:#1e8c82;box-shadow:0 0 0 3px rgba(30,140,130,.14)}
+
+/* Layout */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:18px;align-items:start}
+.card{
+  background:var(--card);border:1px solid #e0eaef;border-radius:20px;
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.stage-card{display:flex;flex-direction:column}
+.stage-head{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:17px 22px 10px;
+}
+.stage-title{font-size:15px;font-weight:720}
+.stage-title small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.status-chip{
+  flex:none;font-size:11.5px;color:#126d80;background:#eaf6fa;border:1px solid #d5ebf2;
+  padding:5px 10px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+#scene{display:block;width:100%;aspect-ratio:900/640;touch-action:none;background:#fbfdff}
+.stage-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:8px 22px 16px;font-size:11px;color:var(--muted);
+}
+.legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{display:inline-block;flex:none}
+.legend .line{width:19px;height:0;border-top:2.5px solid var(--red);border-radius:2px}
+.legend .dash{width:19px;height:0;border-top:1.8px dashed #8599a7}
+.legend .ring{width:10px;height:10px;border-radius:50%;border:2px solid #d27b75;background:#fff}
+.legend .target{width:10px;height:10px;border-radius:50%;border:1.8px solid #8da2b0;background:#fff}
+.drag-hint{white-space:nowrap}
+.drag-hint b{color:#2a7c96;font-weight:650}
+
+/* Controls */
+.controls{padding:20px 22px 22px;display:flex;flex-direction:column;gap:16px}
+.control-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.control-head h2{font-size:15px;margin:0;font-weight:720}
+.reset{
+  border:0;background:none;color:var(--blue);font-size:11.5px;font-weight:600;
+  padding:4px 2px;border-radius:6px;
+}
+.reset:hover{text-decoration:underline}
+.control-block{border-top:1px solid #edf2f5;padding-top:14px}
+.control-label{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:680;margin-bottom:5px}
+.control-label output{font-size:21px;font-weight:760;color:var(--blue);letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.control-label output small{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
+.control-label.angle output{color:#bf4f43}
+input[type=range]{display:block;width:100%;height:22px;margin:0;cursor:pointer;accent-color:var(--blue)}
+#angle{accent-color:#db5a48}
+.scale{display:flex;justify-content:space-between;font-size:10.5px;color:#8b9ca8;margin-top:1px;font-variant-numeric:tabular-nums}
+.hint{font-size:11px;color:var(--muted);margin:7px 0 0;line-height:1.65}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn{
+  border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;
+  padding:8px 10px;font-size:11.5px;font-weight:600;transition:background .15s,border-color .15s,transform .1s;
+}
+.btn:hover{background:#f2f8fa;border-color:#b7d3dd}
+.btn:active{transform:translateY(1px)}
+.btn small{display:block;font-size:10px;font-weight:400;color:var(--muted);margin-top:1px}
+.btn.primary{background:#123c51;border-color:#123c51;color:#fff}
+.btn.primary:hover{background:#1b5069;border-color:#1b5069}
+.btn.playing{background:#ab4c3e;border-color:#ab4c3e;color:#fff}
+.btn.playing:hover{background:#973f33;border-color:#973f33}
+
+/* Readouts */
+.spots{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.spot{
+  border:1px solid var(--line);border-radius:13px;padding:11px 12px 10px;
+  background:linear-gradient(180deg,#fff,#fbfdfe);min-width:0;
+}
+.spot.a{border-color:#f2d8d5;background:linear-gradient(180deg,#fffafa,#fff7f6)}
+.spot.b{border-color:#d6e9f1;background:linear-gradient(180deg,#fbfeff,#f4fafd)}
+.spot-head{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.spot-head i{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(229,72,77,.12)}
+.spot.b .spot-head i{background:#247fa0;box-shadow:0 0 0 3px rgba(36,127,160,.13)}
+.spot strong{display:block;font-size:23px;line-height:1.25;font-weight:760;letter-spacing:-.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+.spot strong small{font-size:10.5px;font-weight:500;color:var(--muted);letter-spacing:0}
+.spot-sub{font-size:10.5px;color:var(--muted);min-height:16px;margin-top:1px}
+.delta{display:block;font-size:10.5px;color:#7c8f9b;margin-top:4px;min-height:16px;font-variant-numeric:tabular-nums}
+.delta.up{color:#197a68;font-weight:600}
+.delta.down{color:#b36a2d;font-weight:600}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:-3px}
+.mini div{border:1px solid #e7eff3;border-radius:10px;padding:8px 11px;background:#f9fcfd;min-width:0}
+.mini span{display:block;font-size:10px;color:var(--muted)}
+.mini b{display:block;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px}
+.mini small{display:block;font-size:9.5px;color:#8a9ba7;font-weight:400;white-space:nowrap}
+
+.display-opts{border-top:1px solid #edf2f5;padding-top:13px;display:flex;flex-direction:column;gap:8px}
+.check{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#3e5768;cursor:pointer;user-select:none}
+.check input{width:15px;height:15px;margin:0;accent-color:var(--blue);cursor:pointer}
+.play-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.play-row .btn{padding:9px 8px}
+
+/* Problem */
+.problem{margin-top:18px}
+.problem-head{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:19px 24px 15px;border-bottom:1px solid #edf2f5;
+}
+.problem-title{display:flex;align-items:center;gap:11px;min-width:0}
+.tag{background:#e9f3f8;color:#1a6380;font-size:11px;font-weight:750;padding:5px 9px;border-radius:7px;white-space:nowrap}
+.problem-title h2{font-size:15px;margin:0;font-weight:720}
+.problem-body{padding:17px 24px 22px}
+.question{font-size:13.5px;color:#395365;line-height:1.9;margin:0 0 14px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option{
+  border:1px solid var(--line);border-radius:13px;padding:12px 13px;
+  display:flex;gap:10px;align-items:flex-start;background:#fff;transition:border-color .2s,background .2s,box-shadow .2s;
+}
+.option .letter{
+  flex:none;width:24px;height:24px;border-radius:8px;background:#eef5f8;color:#1c6180;
+  font-weight:750;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+.option-main{flex:1;min-width:0}
+.option p{font-size:12.5px;line-height:1.72;margin:0 0 8px;color:#2d4759}
+.opt-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.verify{padding:5px 10px;font-size:11px;border-radius:8px}
+.verdict{font-size:10.5px;color:#8b9ca8}
+.verdict.correct{color:#177a67;font-weight:700}
+.verdict.wrong{color:#b34d3f;font-weight:700}
+.option.correct{border-color:#bfe3d6;background:#f3fbf7;box-shadow:0 0 0 2px rgba(47,151,124,.08)}
+.option.correct .letter{background:#def3eb;color:#176b5c}
+.option.wrong{border-color:#f0d3cc;background:#fff9f7}
+.option.wrong .letter{background:#fbe7e2;color:#a84538}
+.verify-note{
+  margin-top:12px;padding:10px 13px;border-radius:10px;background:#f2f8fb;
+  border:1px solid #deedf4;font-size:11.5px;color:#45677c;line-height:1.75;min-height:20px;
+}
+.verify-note.correct{background:#eef9f4;border-color:#ccebdd;color:#1e695a}
+.verify-note.wrong{background:#fff6f2;border-color:#f2d9cf;color:#96503f}
+.answer-toggle{
+  border:1px solid #c6dfe9;background:#f2f9fc;color:#125f7c;border-radius:9px;
+  padding:7px 12px;font-size:11.5px;font-weight:650;
+}
+.answer-toggle:hover{background:#e8f4f9}
+.answer{
+  margin-top:15px;padding:15px 17px;border-radius:13px;
+  background:linear-gradient(180deg,#f2faf6,#eef8f4);border:1px solid #cfe9dd;
+  color:#245a50;font-size:12.5px;line-height:1.9;
+}
+.answer h3{margin:0 0 7px;font-size:14px;color:#155e51}
+.answer strong{color:#0e5f52}
+.answer ul{margin:6px 0 0;padding-left:20px}
+.answer li{margin:4px 0}
+.answer .formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;background:rgba(255,255,255,.65);padding:1px 5px;border-radius:4px;color:#206a5e}
+.footer{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:16px 4px 0;color:#8798a4;font-size:10.5px}
+
+@media (max-width:980px){
+  .workspace{grid-template-columns:minmax(0,1fr) 334px}
+  .wrap{padding:24px 20px 34px}
+  .controls{padding:18px}
+  .stage-head{padding:15px 17px 8px}
+  .stage-foot{padding:7px 17px 14px}
+  .options{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .wrap{padding:20px 13px 30px}
+  .hero{margin-bottom:16px}
+  .badge{display:none}
+  .workspace{grid-template-columns:1fr}
+  .stage-head{padding:14px 14px 7px}
+  .stage-title{font-size:13.5px}
+  .status-chip{font-size:10.5px;padding:4px 8px}
+  .stage-foot{padding:7px 14px 13px;gap:8px}
+  .legend{gap:10px}
+  .controls{padding:17px 15px 18px}
+  .problem-head{padding:15px 15px 12px}
+  .problem-body{padding:14px 15px 17px}
+  .question{font-size:12.5px}
+  .option p{font-size:12px}
+  .spots{grid-template-columns:1fr 1fr}
+  .spot strong{font-size:21px}
+  .footer{margin-top:12px}
+}
+@media (max-width:400px){
+  .spots{grid-template-columns:1fr}
+  .play-row{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">初中物理 · 光的反射与折射</div>
+      <h1>激光射向水面 · 光点 A、B 动态演示</h1>
+      <p>一束红色激光沿 MO 方向射向平静的水面，反射光在墙上形成 A 点，折射光在水中形成 B 点。改变水面高度和入射光角度，观察两个光点怎样移动。</p>
+    </div>
+    <div class="badge"><i></i>空气 → 水 · 反射 + 折射</div>
+  </header>
+
+  <section class="workspace" aria-label="光路动态实验">
+    <div class="card stage-card">
+      <div class="stage-head">
+        <div class="stage-title">光路动态示意图
+          <small>红色光线为激光 · 虚线为法线 · 左侧为竖直白墙</small>
+        </div>
+        <span class="status-chip" id="stageStatus">水面 27.0 cm · i = 38.0°</span>
+      </div>
+      <canvas id="scene" tabindex="0" role="img" aria-label="光路动态图"></canvas>
+      <div class="stage-foot">
+        <div class="legend">
+          <span><i class="line"></i>红色激光</span>
+          <span><i class="dash"></i>法线</span>
+          <span><i class="ring"></i>初始参考点 A₀、B₀</span>
+          <span><i class="target"></i>题图位置 A₁、B₁、B₂</span>
+        </div>
+        <span class="drag-hint"><b>提示：</b>也可以直接拖动水面或光源 M</span>
+      </div>
+    </div>
+
+    <aside class="card controls" aria-label="参数控制面板">
+      <div class="control-head">
+        <h2>参数控制</h2>
+        <button class="reset" id="resetBtn" type="button">↺ 重置到初始状态</button>
+      </div>
+
+      <div class="control-block">
+        <label class="control-label" for="height">
+          <span>① 水面高度 h</span>
+          <output id="heightOut" for="height">27.0 <small>cm</small></output>
+        </label>
+        <input id="height" type="range" min="22" max="32" step="0.5" value="27" aria-describedby="heightHint">
+        <div class="scale"><span>22 cm</span><span>水面高度（距槽底）</span><span>32 cm</span></div>
+        <p class="hint" id="heightHint">水面升降时，保持激光方向不变：入射点 O 会沿入射光线向右上方或左下方移动。</p>
+      </div>
+
+      <div class="control-block">
+        <label class="control-label angle" for="angle">
+          <span>② 入射光的角度</span>
+          <output id="angleOut" for="angle">38.0 <small>°</small></output>
+        </label>
+        <input id="angle" type="range" min="32" max="55" step="0.5" value="38" aria-describedby="angleHint">
+        <div class="scale"><span>32°</span><span>入射角 i（与法线的夹角）</span><span>55°</span></div>
+        <p class="hint" id="angleHint">绕 O 点逆时针转动 MO 时，入射角 i 减小；顺时针转动时，i 增大。注意 i 不是光线与水面的夹角。</p>
+        <div class="btn-row">
+          <button class="btn" id="ccwBtn" type="button">↺ 逆时针转动<small>MO 逆时针 · i 减小</small></button>
+          <button class="btn" id="cwBtn" type="button">↻ 顺时针转动<small>MO 顺时针 · i 增大</small></button>
+        </div>
+      </div>
+
+      <div class="spots">
+        <div class="spot a">
+          <div class="spot-head"><i></i>A 光点 · 反射光</div>
+          <strong id="aOut">39.8<small> cm</small></strong>
+          <div class="spot-sub" id="aSub">水面以上 12.8 cm</div>
+          <span class="delta" id="aDelta">相对初始：—</span>
+        </div>
+        <div class="spot b">
+          <div class="spot-head"><i></i>B 光点 · 折射光</div>
+          <strong id="bOut">7.8<small> cm</small></strong>
+          <div class="spot-sub" id="bSub">水面以下 19.2 cm</div>
+          <span class="delta" id="bDelta">相对初始：—</span>
+        </div>
+      </div>
+
+      <div class="mini">
+        <div>
+          <span>折射角 r</span>
+          <b id="rOut">27.5°</b>
+          <small>sin i = (4/3) sin r</small>
+        </div>
+        <div>
+          <span>O 到白墙的距离</span>
+          <b id="oOut">10.0 cm</b>
+          <small>随水位沿入射光移动</small>
+        </div>
+      </div>
+
+      <div class="display-opts">
+        <label class="check"><input type="checkbox" id="ghostToggle" checked> 显示初始参考光点 A₀、B₀ 和初始光路</label>
+        <label class="check"><input type="checkbox" id="targetToggle" checked> 显示题图中的参考位置 A₁、B₁、B₂</label>
+      </div>
+
+      <div class="play-row">
+        <button class="btn primary" id="playWater" type="button">▶ 播放水位升降</button>
+        <button class="btn primary" id="playAngle" type="button">▶ 播放光线转动</button>
+      </div>
+    </aside>
+  </section>
+
+  <section class="card problem" aria-labelledby="problemTitle">
+    <div class="problem-head">
+      <div class="problem-title">
+        <span class="tag">原题 · 第 11 题</span>
+        <h2 id="problemTitle">下列说法正确的是（　）</h2>
+      </div>
+      <button class="answer-toggle" id="answerToggle" type="button">显示答案与解析</button>
+    </div>
+    <div class="problem-body">
+      <p class="question">用一束红色激光沿 MO 方向射向平静的水面，经水面反射和折射后，在竖直白墙上出现了两个红色光点 A 和 B，光路如图所示。下列说法正确的是（　）</p>
+      <div class="options">
+        <article class="option" data-opt="A">
+          <span class="letter">A</span>
+          <div class="option-main">
+            <p>若水面上升，光点 A 可能下降至 A₁ 处</p>
+            <div class="opt-foot">
+              <button class="btn verify" type="button" data-opt="A">水位上升 · 验证</button>
+              <span class="verdict">点击验证</span>
+            </div>
+          </div>
+        </article>
+        <article class="option" data-opt="B">
+          <span class="letter">B</span>
+          <div class="option-main">
+            <p>若水面上升，光点 B 可能上升至 B₁ 处</p>
+            <div class="opt-foot">
+              <button class="btn verify" type="button" data-opt="B">水位上升 · 验证</button>
+              <span class="verdict">点击验证</span>
+            </div>
+          </div>
+        </article>
+        <article class="option" data-opt="C">
+          <span class="letter">C</span>
+          <div class="option-main">
+            <p>欲使光点 A 下移至 A₁ 处，可以使入射光线 MO 绕着点 O 逆时针转动一定的角度</p>
+            <div class="opt-foot">
+              <button class="btn verify" type="button" data-opt="C">逆时针转动 · 验证</button>
+              <span class="verdict">点击验证</span>
+            </div>
+          </div>
+        </article>
+        <article class="option" data-opt="D">
+          <span class="letter">D</span>
+          <div class="option-main">
+            <p>欲使光点 B 下移至 B₂ 处，可以使入射光线 MO 绕着点 O 逆时针转动一定的角度</p>
+            <div class="opt-foot">
+              <button class="btn verify" type="button" data-opt="D">逆时针转动 · 验证</button>
+              <span class="verdict">点击验证</span>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="verify-note" id="verifyNote">点击任一选项的「验证」按钮：页面会回到初始状态，演示对应的变化，并给出判断。</div>
+      <div class="answer" id="answerBox" hidden>
+        <h3>答案：D</h3>
+        <ul>
+          <li><strong>水面上升时：</strong>激光方向不变，入射角 i 不变，折射角 r 也不变；但入射点 O 沿入射光向右上方移动，O 到白墙的距离 x 变大。反射光线相当于把原来的反射光线向上平移，所以 <strong>A 点上移</strong>；折射光线由新的 O 点沿原方向射出，且 <span class="formula">tan i·cot r = (4/3)·cos r / cos i &gt; 1</span>，O 点右移造成的下降量大于水面上升量，所以 <strong>B 点下移</strong>。因此 A、B 选项都错误。</li>
+          <li><strong>MO 绕 O 逆时针转动时：</strong>入射光线更靠近法线，i 减小；由 <span class="formula">sin i = (4/3) sin r</span> 可知 r 也减小。反射光线和折射光线都更靠近法线：<strong>A 点上移，B 点下移</strong>。</li>
+          <li>所以要使 A 下移应顺时针转动（C 错）；要使 B 下移至 B₂ 附近，应逆时针转动（D 对）。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>模型：空气 n = 1，水 n = 4/3；光从空气射入水中，r &lt; i。</span>
+    <span>可离线使用 · 适合课堂演示与自主探究</span>
+  </footer>
+</main>
+
+<script>
+'use strict';
+
+/* ---------- 基础工具 ---------- */
+const $ = id => document.getElementById(id);
+const canvas = $('scene');
+const ctx = canvas.getContext('2d');
+const PI = Math.PI;
+const rad = d => d * PI / 180;
+const deg = r => r * 180 / PI;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ---------- 物理与画面常量 ---------- */
+const W = 900, H = 640;                 // 逻辑画布尺寸
+const WALL_X = 160;                     // 白墙在画布中的 x 像素
+const BOTTOM_Y = 592;                   // 槽底 y 像素
+const SCALE = 9;                        // 每厘米像素数
+const TOP_CM = 56;                      // 演示区域高度（cm）
+const TANK_RIGHT = 790;                 // 水槽右边缘 x 像素
+const RULER_X = 832;                    // 右侧高度尺
+const WALL_TOP_PX = BOTTOM_Y - TOP_CM * SCALE;
+
+const N_WATER = 4 / 3;                  // 水的折射率
+const H_MIN = 22, H_MAX = 32, H0 = 27;  // 水面高度范围
+const I_MIN = 32, I_MAX = 55, I0 = 38;  // 入射角范围
+const X0 = 10;                          // 初始时 O 到墙的水平距离（cm）
+const SOURCE_LEN = 13;                  // M 到 O 的距离（cm，仅用于画面）
+const LIMITS = { A: TOP_CM - 0.8, B: 0.8, X: 1.5 };
+
+const px = xcm => WALL_X + xcm * SCALE;
+const py = ycm => BOTTOM_Y - ycm * SCALE;
+
+/* 计算某一状态下的几何与角度 */
+function calc(h, i, x) {
+  const ir = rad(i);
+  const sinR = clamp(Math.sin(ir) / N_WATER, -1, 1);
+  const r = Math.asin(sinR);
+  const tanI = Math.tan(ir);
+  const cotI = 1 / tanI;
+  const cotR = 1 / Math.tan(r);
+  const A = h + x * cotI;                       // A 点距槽底高度
+  const B = h - x * cotR;                       // B 点距槽底高度
+  const Mx = x + SOURCE_LEN * Math.sin(ir);     // 激光源 M
+  const My = h + SOURCE_LEN * Math.cos(ir);
+  return { h, i, x, ir, r, rDeg: deg(r), tanI, cotI, cotR, A, B, Mx, My };
+}
+
+const INITIAL = { h: H0, i: I0, x: X0 };
+const initialCalc = calc(H0, I0, X0);
+const TARGETS = {
+  A1: initialCalc.A - 2.8,   // 题图中 A 下方
+  B1: initialCalc.B + 2.2,   // 题图中 B 上方
+  B2: initialCalc.B - 3.0    // 题图中 B 下方
+};
+
+let state = { ...INITIAL };
+
+/* ---------- 状态约束（保证光线始终打在墙面与槽底之间） ---------- */
+function minFeasibleAngle(h, x) {
+  let lo = I_MIN;
+  // A 不能超过墙面顶端
+  if (LIMITS.A > h) {
+    lo = Math.max(lo, deg(Math.atan(x / (LIMITS.A - h))));
+  } else {
+    return I_MAX + 1;
+  }
+  // B 不能低于槽底
+  if (h > LIMITS.B) {
+    const rmin = Math.atan(x / (h - LIMITS.B));
+    const s = N_WATER * Math.sin(rmin);
+    if (s >= 1) return I_MAX + 1;
+    lo = Math.max(lo, deg(Math.asin(s)));
+  } else {
+    return I_MAX + 1;
+  }
+  return lo;
+}
+
+/* 改变入射角：绕 O 点转动，O 到墙的水平距离 x 不变 */
+function applyAngle(target) {
+  const c = calc(state.h, state.i, state.x);
+  const lo = Math.max(I_MIN, minFeasibleAngle(state.h, state.x));
+  const hi = I_MAX;
+  if (lo > hi) return;
+  state.i = clamp(clamp(target, I_MIN, I_MAX), lo, hi);
+  // x、h 保持不变；o 的位置不变
+  return c;
+}
+
+/* 改变水面高度：保持激光束所在直线不变，O 沿光线移动 */
+function applyHeight(target) {
+  const c = calc(state.h, state.i, state.x);
+  const C = state.x - state.h * c.tanI;          // 光束直线常数 x - h·tan i
+  const k = c.tanI * c.cotR - 1;                 // > 0，水进入水中后 B 随水位下降
+  let lo = Math.max(H_MIN, (LIMITS.X - C) / c.tanI);
+  let hi = H_MAX;
+  hi = Math.min(hi, (LIMITS.A - C * c.cotI) / 2);
+  if (k > 1e-6) hi = Math.min(hi, (-LIMITS.B - C * c.cotR) / k);
+  if (hi < lo) return;
+  const newH = clamp(target, lo, hi);
+  state.h = newH;
+  state.x = C + newH * c.tanI;
+}
+
+function heightRangeFor(i, x, h) {
+  const c = calc(h, i, x);
+  const C = x - h * c.tanI;
+  const k = c.tanI * c.cotR - 1;
+  let lo = Math.max(H_MIN, (LIMITS.X - C) / c.tanI);
+  let hi = H_MAX;
+  hi = Math.min(hi, (LIMITS.A - C * c.cotI) / 2);
+  if (k > 1e-6) hi = Math.min(hi, (-LIMITS.B - C * c.cotR) / k);
+  return { lo, hi, C };
+}
+
+/* ---------- 画布辅助 ---------- */
+function roundRectPath(x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+}
+
+function haloText(text, x, y, opt = {}) {
+  const {
+    font = '600 13px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color = '#334f61',
+    align = 'left',
+    baseline = 'middle',
+    halo = 'rgba(255,255,255,.94)',
+    haloWidth = 4
+  } = opt;
+  ctx.font = font;
+  ctx.textAlign = align;
+  ctx.textBaseline = baseline;
+  ctx.lineJoin = 'round';
+  if (haloWidth > 0) {
+    ctx.strokeStyle = halo;
+    ctx.lineWidth = haloWidth;
+    ctx.strokeText(text, x, y);
+  }
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
+function drawArrow(x, y, angle, color, size = 10) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(size * .72, 0);
+  ctx.lineTo(-size * .55, -size * .5);
+  ctx.lineTo(-size * .26, 0);
+  ctx.lineTo(-size * .55, size * .5);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawRay(x1, y1, x2, y2, color, width = 3, arrowAt = .56) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  const ax = lerp(x1, x2, arrowAt);
+  const ay = lerp(y1, y2, arrowAt);
+  drawArrow(ax, ay, Math.atan2(y2 - y1, x2 - x1), color, 10.5);
+  ctx.restore();
+}
+
+function drawGlowDot(x, y, core = 6.5, color = '#e5484d') {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, 24);
+  g.addColorStop(0, 'rgba(229,72,77,.42)');
+  g.addColorStop(.45, 'rgba(229,72,77,.16)');
+  g.addColorStop(1, 'rgba(229,72,77,0)');
+  ctx.save();
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, 24, 0, PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x, y, core, 0, PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = 'rgba(255,255,255,.9)';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x - core * .28, y - core * .3, core * .28, 0, PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,.6)';
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawRingMarker(x, y, color, radius = 4.6, dashed = false) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.lineWidth = 1.7;
+  ctx.strokeStyle = color;
+  if (dashed) ctx.setLineDash([2.4, 2.2]);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawArc(ox, oy, radius, a0, a1, color, text, labelAngle, labelRadius) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(ox, oy, radius, a0, a1, false);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.9;
+  ctx.stroke();
+  ctx.restore();
+  const lx = ox + Math.cos(labelAngle) * labelRadius;
+  const ly = oy + Math.sin(labelAngle) * labelRadius;
+  haloText(text, lx, ly, {
+    font: 'italic 700 18px Georgia,"Times New Roman",serif',
+    color,
+    align: 'center',
+    baseline: 'middle',
+    haloWidth: 4
+  });
+}
+
+/* ---------- 主绘图 ---------- */
+function drawScene() {
+  const c = calc(state.h, state.i, state.x);
+  const surfY = py(state.h);
+  const O = { x: px(state.x), y: surfY };
+  const M = { x: px(c.Mx), y: py(c.My) };
+  const A = { x: WALL_X, y: py(c.A) };
+  const B = { x: WALL_X, y: py(c.B) };
+
+  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  // 背景
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#fbfdff');
+  bg.addColorStop(1, '#f0f8fb');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // 水体
+  const waterGrad = ctx.createLinearGradient(0, surfY, 0, BOTTOM_Y);
+  waterGrad.addColorStop(0, 'rgba(126,214,236,.34)');
+  waterGrad.addColorStop(.55, 'rgba(78,185,219,.27)');
+  waterGrad.addColorStop(1, 'rgba(38,137,181,.25)');
+  ctx.fillStyle = waterGrad;
+  ctx.fillRect(WALL_X, surfY, TANK_RIGHT - WALL_X, BOTTOM_Y - surfY);
+
+  // 水中细纹
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(WALL_X, surfY, TANK_RIGHT - WALL_X, BOTTOM_Y - surfY);
+  ctx.clip();
+  for (let yy = surfY + 30; yy < BOTTOM_Y; yy += 34) {
+    ctx.beginPath();
+    for (let x = WALL_X; x <= TANK_RIGHT; x += 8) {
+      const y = yy + Math.sin((x + yy * 1.4) * .046) * 2.2;
+      if (x === WALL_X) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,.24)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 槽底与右侧边界
+  ctx.beginPath();
+  ctx.moveTo(WALL_X - 2, BOTTOM_Y + 2);
+  ctx.lineTo(TANK_RIGHT, BOTTOM_Y + 2);
+  ctx.strokeStyle = '#8bb6c6';
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(TANK_RIGHT, surfY);
+  ctx.lineTo(TANK_RIGHT, BOTTOM_Y + 2);
+  ctx.strokeStyle = 'rgba(125,185,205,.55)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  // 白墙及斜线阴影
+  for (let y = WALL_TOP_PX + 6; y < BOTTOM_Y; y += 18) {
+    ctx.beginPath();
+    ctx.moveTo(WALL_X - 2, y);
+    ctx.lineTo(WALL_X - 20, y + 13);
+    ctx.strokeStyle = '#ccd8e0';
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(WALL_X, WALL_TOP_PX);
+  ctx.lineTo(WALL_X, BOTTOM_Y + 4);
+  ctx.strokeStyle = '#405a6d';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // 文字：墙、空气、水
+  haloText('竖直白墙', WALL_X, 66, {
+    font: '650 14px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#4d6677', align: 'center'
+  });
+  haloText('空气  n = 1', 496, 148, {
+    font: '600 16px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: 'rgba(90,120,138,.8)', align: 'center'
+  });
+  haloText('水  n = 4/3', 620, 510, {
+    font: '650 23px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: 'rgba(38,128,157,.65)', align: 'center', halo: 'rgba(255,255,255,.45)', haloWidth: 2
+  });
+
+  // 题图参考位置 A1、B1、B2
+  if ($('targetToggle').checked) {
+    const marks = [
+      ['A₁', TARGETS.A1],
+      ['B₁', TARGETS.B1],
+      ['B₂', TARGETS.B2]
+    ];
+    for (const [name, ycm] of marks) {
+      const yy = py(ycm);
+      drawRingMarker(WALL_X, yy, '#8fa4b2', 4.4, false);
+      haloText(name, WALL_X + 13, yy - 10, {
+        font: '600 13px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+        color: '#7d93a2', align: 'left', haloWidth: 3
+      });
+    }
+  }
+
+  // 初始参考（浅色虚影）
+  const isInitial = Math.abs(state.h - H0) < 1e-4 && Math.abs(state.i - I0) < 1e-4;
+  if ($('ghostToggle').checked && !isInitial) {
+    const g = initialCalc;
+    const go = { x: px(g.x), y: py(g.h) };
+    ctx.save();
+    ctx.setLineDash([5, 6]);
+    ctx.strokeStyle = 'rgba(130,158,174,.55)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(WALL_X + 3, go.y);
+    ctx.lineTo(TANK_RIGHT, go.y);
+    ctx.stroke();
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = 'rgba(208,105,99,.42)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(go.x, go.y);
+    ctx.lineTo(WALL_X, py(g.A));
+    ctx.moveTo(go.x, go.y);
+    ctx.lineTo(WALL_X, py(g.B));
+    ctx.stroke();
+    ctx.restore();
+    // 初始入射点 O0
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(go.x, go.y, 4, 0, PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(125,158,174,.8)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+    drawRingMarker(WALL_X, py(g.A), '#cf7b74', 5, true);
+    drawRingMarker(WALL_X, py(g.B), '#cf7b74', 5, true);
+  }
+
+  // 当前水面波浪线
+  ctx.save();
+  ctx.beginPath();
+  for (let x = WALL_X; x <= TANK_RIGHT; x += 4) {
+    const y = surfY + Math.sin(x * .072 + .6) * 1.25;
+    if (x === WALL_X) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#159ec1';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(WALL_X + 2, surfY + 5);
+  for (let x = WALL_X + 6; x <= TANK_RIGHT; x += 6) {
+    const y = surfY + 5 + Math.sin(x * .06 + 1.4) * 1;
+    ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,.65)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  ctx.restore();
+
+  // 水面拖动手柄
+  const pillW = 152, pillH = 25;
+  const pillX = 606, pillY = surfY - 31;
+  ctx.save();
+  roundRectPath(pillX, pillY, pillW, pillH, 12.5);
+  ctx.fillStyle = 'rgba(255,255,255,.93)';
+  ctx.fill();
+  ctx.strokeStyle = '#9bd1df';
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
+  haloText('↕ 水面  ' + state.h.toFixed(1) + ' cm', pillX + pillW / 2, pillY + pillH / 2, {
+    font: '600 11.5px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#167a95', align: 'center', haloWidth: 0
+  });
+  ctx.restore();
+
+  // 法线
+  ctx.save();
+  ctx.setLineDash([6, 6]);
+  ctx.strokeStyle = '#7f95a4';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(O.x, WALL_TOP_PX + 4);
+  ctx.lineTo(O.x, BOTTOM_Y - 12);
+  ctx.stroke();
+  ctx.restore();
+  haloText('法线', O.x + 10, WALL_TOP_PX + 18, {
+    font: '600 13px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#738a99', align: 'left', haloWidth: 3
+  });
+
+  // 光线与箭头
+  drawRay(M.x, M.y, O.x, O.y, '#e5484d', 3.1, .52);
+  drawRay(O.x, O.y, A.x, A.y, '#e5484d', 3.1, .56);
+  drawRay(O.x, O.y, B.x, B.y, '#d94b5f', 3.1, .56);
+
+  // 角度弧线与标注
+  const RY_ARC = 42;
+  if (state.i > 0) {
+    drawArc(O.x, O.y, RY_ARC, -PI / 2, -PI / 2 + c.ir, '#c55247', 'i',
+      -PI / 2 + c.ir / 2, RY_ARC + 20);
+    drawArc(O.x, O.y, RY_ARC, -PI / 2 - c.ir, -PI / 2, '#c55247', 'i′',
+      -PI / 2 - c.ir / 2, RY_ARC + 20);
+    drawArc(O.x, O.y, RY_ARC, PI / 2, PI / 2 + c.r, '#b2742d', 'r',
+      PI / 2 + c.r / 2, RY_ARC + 21);
+  }
+
+  // 光线文字标签
+  const midInc = { x: lerp(M.x, O.x, .28), y: lerp(M.y, O.y, .28) };
+  haloText('入射光', midInc.x + Math.cos(c.ir) * 15, midInc.y - Math.sin(c.ir) * 14, {
+    font: '600 13.5px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#a53c41', align: 'center', haloWidth: 3.5
+  });
+  const midRef = { x: lerp(O.x, A.x, .64), y: lerp(O.y, A.y, .64) };
+  haloText('反射光', midRef.x + Math.cos(c.ir) * 13, midRef.y - Math.sin(c.ir) * 11, {
+    font: '600 13.5px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#a53c41', align: 'center', haloWidth: 3.5
+  });
+  const midRefr = { x: lerp(O.x, B.x, .60), y: lerp(O.y, B.y, .60) };
+  haloText('折射光', midRefr.x + Math.cos(c.r) * 14, midRefr.y + Math.sin(c.r) * 13, {
+    font: '600 13.5px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#a53c53', align: 'center', haloWidth: 3.5
+  });
+
+  // O 点
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(O.x, O.y, 5.2, 0, PI * 2);
+  ctx.fillStyle = '#173d52';
+  ctx.fill();
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = '#fff';
+  ctx.stroke();
+  ctx.restore();
+  haloText('O', O.x + 12, O.y + 19, {
+    font: '700 19px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#183d52', align: 'left'
+  });
+
+  // 光源 M
+  drawGlowDot(M.x, M.y, 6.6, '#e5484d');
+  haloText('M', M.x + 14, M.y - 11, {
+    font: '700 20px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#ad363d', align: 'left'
+  });
+
+  // 光点 A、B
+  drawGlowDot(A.x, A.y, 6.4, '#e5484d');
+  drawGlowDot(B.x, B.y, 6.4, '#d94b5f');
+  haloText('A', WALL_X - 28, A.y, {
+    font: '700 21px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#aa2f39', align: 'right', haloWidth: 4.5
+  });
+  haloText('B', WALL_X - 28, B.y, {
+    font: '700 21px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#a83a4b', align: 'right', haloWidth: 4.5
+  });
+
+  // 右上角公式卡片
+  const cardX = 578, cardY = 112, cardW = 226, cardH = 114;
+  ctx.save();
+  roundRectPath(cardX, cardY, cardW, cardH, 14);
+  ctx.fillStyle = 'rgba(255,255,255,.88)';
+  ctx.fill();
+  ctx.strokeStyle = '#d8e8ef';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.restore();
+  haloText('光路规律', cardX + 14, cardY + 21, {
+    font: '700 11px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#5d7a8c', haloWidth: 0
+  });
+  haloText('反射：i′ = i', cardX + 14, cardY + 45, {
+    font: '600 13px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#9f3e43', haloWidth: 0
+  });
+  haloText('折射：sin i = 4/3 · sin r', cardX + 14, cardY + 68, {
+    font: '600 12.5px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#256f88', haloWidth: 0
+  });
+  haloText('空气 → 水，折射角 r < i', cardX + 14, cardY + 92, {
+    font: '500 11px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#7d909d', haloWidth: 0
+  });
+
+  // 右侧高度尺
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(RULER_X, BOTTOM_Y);
+  ctx.lineTo(RULER_X, WALL_TOP_PX);
+  ctx.strokeStyle = '#b4c6d1';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  for (let cm = 0; cm <= TOP_CM; cm += 5) {
+    const y = py(cm);
+    const major = cm % 10 === 0;
+    ctx.beginPath();
+    ctx.moveTo(RULER_X - 4, y);
+    ctx.lineTo(RULER_X + (major ? 4 : 1.5), y);
+    ctx.strokeStyle = '#9fb4c1';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    if (major) {
+      haloText(String(cm), RULER_X + 11, y, {
+        font: '500 10.5px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+        color: '#8094a2', align: 'left', haloWidth: 2
+      });
+    }
+  }
+  // 当前水面刻度标记
+  const markerY = surfY;
+  ctx.beginPath();
+  ctx.moveTo(RULER_X + 3, markerY);
+  ctx.lineTo(RULER_X - 5, markerY - 4);
+  ctx.lineTo(RULER_X - 5, markerY + 4);
+  ctx.closePath();
+  ctx.fillStyle = '#159ec1';
+  ctx.fill();
+  ctx.restore();
+  haloText('高度 / cm', RULER_X, 66, {
+    font: '600 10.5px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#8498a5', align: 'center'
+  });
+  haloText('h = ' + state.h.toFixed(1), RULER_X - 13, markerY - 12, {
+    font: '600 11px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#147f9d', align: 'right', haloWidth: 3
+  });
+
+  // 槽底文字
+  haloText('槽底 · 高度零点', 480, BOTTOM_Y + 25, {
+    font: '500 11.5px system-ui,"PingFang SC","Microsoft YaHei",sans-serif',
+    color: '#7d94a3', align: 'center'
+  });
+}
+
+/* ---------- 界面刷新 ---------- */
+function updateUI() {
+  const c = calc(state.h, state.i, state.x);
+
+  $('heightOut').innerHTML = state.h.toFixed(1) + ' <small>cm</small>';
+  $('angleOut').innerHTML = state.i.toFixed(1) + ' <small>°</small>';
+  $('height').value = state.h.toFixed(1);
+  $('angle').value = state.i.toFixed(1);
+
+  $('aOut').innerHTML = c.A.toFixed(1) + '<small> cm</small>';
+  $('bOut').innerHTML = c.B.toFixed(1) + '<small> cm</small>';
+  $('aSub').textContent = '水面以上 ' + (c.A - state.h).toFixed(1) + ' cm';
+  $('bSub').textContent = '水面以下 ' + (state.h - c.B).toFixed(1) + ' cm';
+
+  const dA = c.A - initialCalc.A;
+  const dB = c.B - initialCalc.B;
+  const setDelta = (el, d, unit = 'cm') => {
+    if (Math.abs(d) < 0.05) {
+      el.textContent = '与初始位置相同';
+      el.className = 'delta';
+    } else {
+      el.textContent = '相对初始：' + (d > 0 ? '↑ 上升 ' : '↓ 下降 ') + Math.abs(d).toFixed(1) + ' ' + unit;
+      el.className = 'delta ' + (d > 0 ? 'up' : 'down');
+    }
+  };
+  setDelta($('aDelta'), dA);
+  setDelta($('bDelta'), dB);
+
+  $('rOut').textContent = c.rDeg.toFixed(1) + '°';
+  $('oOut').textContent = state.x.toFixed(1) + ' cm';
+  $('stageStatus').textContent = '水面 ' + state.h.toFixed(1) + ' cm · i = ' + state.i.toFixed(1) + '°';
+
+  canvas.setAttribute('aria-label',
+    '光路动态图：水面高度 ' + state.h.toFixed(1) + ' 厘米，入射角 ' + state.i.toFixed(1) +
+    ' 度，折射角 ' + c.rDeg.toFixed(1) + ' 度。反射光点 A 高度 ' + c.A.toFixed(1) +
+    ' 厘米，折射光点 B 高度 ' + c.B.toFixed(1) + ' 厘米。');
+}
+
+function render() {
+  drawScene();
+  updateUI();
+}
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const nw = Math.max(1, Math.round(rect.width * dpr));
+  const nh = Math.max(1, Math.round(rect.height * dpr));
+  if (canvas.width !== nw || canvas.height !== nh) {
+    canvas.width = nw;
+    canvas.height = nh;
+  }
+}
+
+/* ---------- 动画与播放 ---------- */
+let activeRaf = 0;
+let verifyRaf = 0;
+let playMode = null;
+
+function updatePlayButtons() {
+  const pw = $('playWater'), pa = $('playAngle');
+  pw.textContent = playMode === 'water' ? '⏸ 暂停水位升降' : '▶ 播放水位升降';
+  pa.textContent = playMode === 'angle' ? '⏸ 暂停光线转动' : '▶ 播放光线转动';
+  pw.classList.toggle('playing', playMode === 'water');
+  pa.classList.toggle('playing', playMode === 'angle');
+}
+
+function stopLoops() {
+  if (activeRaf) {
+    cancelAnimationFrame(activeRaf);
+    activeRaf = 0;
+  }
+  if (verifyRaf) {
+    cancelAnimationFrame(verifyRaf);
+    verifyRaf = 0;
+  }
+  playMode = null;
+  updatePlayButtons();
+}
+
+function startPlayWater() {
+  if (playMode === 'water') { stopLoops(); return; }
+  stopLoops();
+  const c = calc(state.h, state.i, state.x);
+  const range = heightRangeFor(state.i, state.x, state.h);
+  if (range.hi - range.lo < 0.4) return;
+  playMode = 'water';
+  updatePlayButtons();
+  const center = (range.lo + range.hi) / 2;
+  const amp = (range.hi - range.lo) / 2;
+  const ratio = clamp((state.h - center) / amp, -1, 1);
+  const phase0 = Math.acos(ratio);
+  const speed = 2 * PI / 5.4; // 约 5.4 秒一个周期
+  const start = performance.now();
+  function frame(now) {
+    if (playMode !== 'water') return;
+    const phase = phase0 + (now - start) / 1000 * speed;
+    const targetH = center + amp * Math.cos(phase);
+    applyHeight(targetH);
+    render();
+    activeRaf = requestAnimationFrame(frame);
+  }
+  activeRaf = requestAnimationFrame(frame);
+}
+
+function startPlayAngle() {
+  if (playMode === 'angle') { stopLoops(); return; }
+  stopLoops();
+  const lo = Math.max(I_MIN, minFeasibleAngle(state.h, state.x));
+  const hi = I_MAX;
+  if (hi - lo < 0.5) return;
+  playMode = 'angle';
+  updatePlayButtons();
+  const center = (lo + hi) / 2;
+  const amp = (hi - lo) / 2;
+  const ratio = clamp((state.i - center) / amp, -1, 1);
+  const phase0 = Math.acos(ratio);
+  const speed = 2 * PI / 5.0;
+  const start = performance.now();
+  function frame(now) {
+    if (playMode !== 'angle') return;
+    const phase = phase0 + (now - start) / 1000 * speed;
+    const targetI = center + amp * Math.cos(phase);
+    applyAngle(targetI);
+    render();
+    activeRaf = requestAnimationFrame(frame);
+  }
+  activeRaf = requestAnimationFrame(frame);
+}
+
+/* ---------- 选项验证 ---------- */
+
+function clearVerified() {
+  document.querySelectorAll('.option').forEach(opt => {
+    opt.classList.remove('correct', 'wrong');
+    const v = opt.querySelector('.verdict');
+    v.textContent = '点击验证';
+    v.className = 'verdict';
+    const btn = opt.querySelector('.verify');
+    if (btn) btn.textContent = btn.dataset.defaultText;
+  });
+  const note = $('verifyNote');
+  note.textContent = '点击任一选项的「验证」按钮：页面会回到初始状态，演示对应的变化，并给出判断。';
+  note.className = 'verify-note';
+}
+
+function resetState() {
+  state = { ...INITIAL };
+}
+
+function finishVerify(opt) {
+  const c = calc(state.h, state.i, state.x);
+  const dA = c.A - initialCalc.A;
+  const dB = c.B - initialCalc.B;
+  const note = $('verifyNote');
+  let isCorrect = false;
+  let verdict = '';
+  let msg = '';
+
+  if (opt === 'A') {
+    verdict = '✗ 错误：A 上升';
+    msg = '水面上升 4 cm：A 点升高 ' + dA.toFixed(1) + ' cm，B 点降低 ' + Math.abs(dB).toFixed(1) +
+      ' cm。A 点不会下移，选项 A 错误。';
+  } else if (opt === 'B') {
+    verdict = '✗ 错误：B 下降';
+    msg = '水面上升 4 cm：A 点升高 ' + dA.toFixed(1) + ' cm，B 点降低 ' + Math.abs(dB).toFixed(1) +
+      ' cm。B 点不会上升，选项 B 错误。';
+  } else if (opt === 'C') {
+    verdict = '✗ 错误：A 上升';
+    msg = 'MO 逆时针转动 4.5°：i 由 ' + I0.toFixed(1) + '° 减小到 ' + state.i.toFixed(1) +
+      '°，A 点反而升高 ' + dA.toFixed(1) + ' cm，B 点降低 ' + Math.abs(dB).toFixed(1) +
+      ' cm。A 没有下移，选项 C 错误。';
+  } else if (opt === 'D') {
+    isCorrect = true;
+    verdict = '✓ 正确：B 下移至 B₂ 附近';
+    msg = 'MO 逆时针转动 4.5°：i 由 ' + I0.toFixed(1) + '° 减小到 ' + state.i.toFixed(1) +
+      '°，折射角 r 也减小，B 点降低 ' + Math.abs(dB).toFixed(1) + ' cm，到达 B₂ 附近；同时 A 点升高 ' +
+      dA.toFixed(1) + ' cm。选项 D 正确。';
+  }
+
+  const card = document.querySelector('.option[data-opt="' + opt + '"]');
+  if (card) {
+    card.classList.add(isCorrect ? 'correct' : 'wrong');
+    const v = card.querySelector('.verdict');
+    v.textContent = verdict;
+    v.className = 'verdict ' + (isCorrect ? 'correct' : 'wrong');
+  }
+  note.textContent = msg;
+  note.className = 'verify-note ' + (isCorrect ? 'correct' : 'wrong');
+}
+
+function runVerify(opt) {
+  stopLoops();
+  if (verifyRaf) { cancelAnimationFrame(verifyRaf); verifyRaf = 0; }
+  clearVerified();
+  resetState();
+  render();
+
+  const isHeight = (opt === 'A' || opt === 'B');
+  const duration = 780;
+  const start = performance.now();
+
+  function frame(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    if (isHeight) {
+      applyHeight(H0 + 4 * e);
+    } else {
+      applyAngle(I0 - 4.5 * e);
+    }
+    render();
+    if (t < 1) {
+      verifyRaf = requestAnimationFrame(frame);
+    } else {
+      verifyRaf = 0;
+      finishVerify(opt);
+    }
+  }
+  verifyRaf = requestAnimationFrame(frame);
+}
+
+/* ---------- 事件绑定 ---------- */
+$('height').addEventListener('input', e => {
+  stopLoops();
+  if (verifyRaf) { cancelAnimationFrame(verifyRaf); verifyRaf = 0; }
+  applyHeight(parseFloat(e.target.value));
+  render();
+});
+
+$('angle').addEventListener('input', e => {
+  stopLoops();
+  if (verifyRaf) { cancelAnimationFrame(verifyRaf); verifyRaf = 0; }
+  applyAngle(parseFloat(e.target.value));
+  render();
+});
+
+$('ccwBtn').addEventListener('click', () => {
+  stopLoops();
+  if (verifyRaf) { cancelAnimationFrame(verifyRaf); verifyRaf = 0; }
+  applyAngle(state.i - 2);
+  render();
+});
+
+$('cwBtn').addEventListener('click', () => {
+  stopLoops();
+  if (verifyRaf) { cancelAnimationFrame(verifyRaf); verifyRaf = 0; }
+  applyAngle(state.i + 2);
+  render();
+});
+
+$('resetBtn').addEventListener('click', () => {
+  stopLoops();
+  if (verifyRaf) { cancelAnimationFrame(verifyRaf); verifyRaf = 0; }
+  resetState();
+  clearVerified();
+  render();
+});
+
+$('playWater').addEventListener('click', startPlayWater);
+$('playAngle').addEventListener('click', startPlayAngle);
+
+$('ghostToggle').addEventListener('change', () => drawScene());
+$('targetToggle').addEventListener('change', () => drawScene());
+
+document.querySelectorAll('.verify').forEach(btn => {
+  btn.dataset.defaultText = btn.textContent;
+  btn.addEventListener('click', () => runVerify(btn.dataset.opt));
+});
+
+$('answerToggle').addEventListener('click', () => {
+  const box = $('answerBox');
+  const hidden = box.hasAttribute('hidden');
+  if (hidden) {
+    box.removeAttribute('hidden');
+    $('answerToggle').textContent = '收起答案解析';
+  } else {
+    box.setAttribute('hidden', '');
+    $('answerToggle').textContent = '显示答案与解析';
+  }
+});
+
+/* 画布拖动：水面 ↔ 高度；光源 M ↔ 绕 O 转动 */
+let drag = null;
+
+function canvasPoint(e) {
+  const r = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * W / r.width,
+    y: (e.clientY - r.top) * H / r.height
+  };
+}
+
+function hitTarget(p) {
+  const c = calc(state.h, state.i, state.x);
+  const O = { x: px(state.x), y: py(state.h) };
+  const M = { x: px(c.Mx), y: py(c.My) };
+  const dM = Math.hypot(p.x - M.x, p.y - M.y);
+  const onSurface = Math.abs(p.y - O.y) < 22 && p.x > WALL_X + 10 && p.x < TANK_RIGHT + 30;
+  return { O, M, dM, onSurface };
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (e.button !== undefined && e.button !== 0) return;
+  const p = canvasPoint(e);
+  const hit = hitTarget(p);
+  if (hit.dM < 30) {
+    drag = { type: 'angle', id: e.pointerId };
+  } else if (hit.onSurface) {
+    drag = { type: 'height', id: e.pointerId };
+  } else {
+    return;
+  }
+  stopLoops();
+  if (verifyRaf) { cancelAnimationFrame(verifyRaf); verifyRaf = 0; }
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  canvas.style.cursor = 'grabbing';
+  e.preventDefault();
+});
+
+canvas.addEventListener('pointermove', e => {
+  const p = canvasPoint(e);
+  if (!drag) {
+    const hit = hitTarget(p);
+    if (hit.dM < 30) canvas.style.cursor = 'grab';
+    else if (hit.onSurface) canvas.style.cursor = 'ns-resize';
+    else canvas.style.cursor = 'default';
+    return;
+  }
+  if (e.pointerId !== drag.id) return;
+  if (drag.type === 'height') {
+    const hCm = (BOTTOM_Y - p.y) / SCALE;
+    applyHeight(hCm);
+    render();
+  } else if (drag.type === 'angle') {
+    const dx = (p.x - WALL_X) / SCALE - state.x;
+    const dy = (BOTTOM_Y - p.y) / SCALE - state.h;
+    const targetI = deg(Math.atan2(Math.max(dx, 0.2), Math.max(dy, 0.2)));
+    applyAngle(targetI);
+    render();
+  }
+  e.preventDefault();
+});
+
+function endDrag(e) {
+  if (drag && (e === undefined || e.pointerId === drag.id)) {
+    drag = null;
+    canvas.style.cursor = 'default';
+  }
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('lostpointercapture', endDrag);
+
+/* 初始化 */
+const ro = new ResizeObserver(() => {
+  resizeCanvas();
+  render();
+});
+ro.observe(canvas);
+resizeCanvas();
+updatePlayButtons();
+render();
+</script>
+</body>
+</html>

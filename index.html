@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数理互动题 · 把题拖明白</title>
+<meta name="description" content="可拖动的数学、物理互动题演示：角平分线动点、激光射向水面，把题拖明白。">
+<style>
+  :root{
+    --paper:#f4f0e7;
+    --card:#fffdf8;
+    --ink:#1b2430;
+    --ink2:#3c4757;
+    --muted:#727b89;
+    --line:#e7e0d2;
+    --blue:#2f6fed;
+    --blue-deep:#1e4fd0;
+    --orange:#e8590c;
+    --violet:#8b7fd4;
+    --teal:#078463;
+    --serif:"Songti SC","STSong","Noto Serif SC",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --radius:20px;
+    --shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 1px 2px rgba(27,36,48,.05), 0 22px 44px -30px rgba(27,36,48,.38);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;color:var(--ink);font-family:var(--sans);
+    background:
+      radial-gradient(1100px 620px at 84% -8%, #e9f0ff 0%, rgba(233,240,255,0) 62%),
+      radial-gradient(900px 620px at -12% 26%, #faeedd 0%, rgba(250,238,221,0) 58%),
+      var(--paper);
+    min-height:100vh;
+  }
+  .page{max-width:1080px;margin:0 auto;padding:56px 24px 72px}
+  .eyebrow{
+    display:flex;align-items:center;gap:11px;
+    font-size:11.5px;font-weight:700;letter-spacing:.18em;
+    color:var(--muted);
+  }
+  .eyebrow::before{content:"";width:28px;height:2px;border-radius:2px;background:var(--blue)}
+  h1{
+    font-family:var(--serif);font-size:clamp(36px,5vw,54px);
+    line-height:1.15;letter-spacing:.01em;margin:16px 0 12px;font-weight:700;
+  }
+  .lede{max-width:660px;margin:0;font-size:16px;line-height:1.85;color:var(--ink2)}
+  .lede b{color:var(--ink)}
+
+  section{margin-top:46px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
+  h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.06em}
+  .sec-head span{font-size:12px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+
+  a.card{
+    position:relative;display:flex;flex-direction:column;overflow:hidden;
+    padding:22px 22px 18px;color:inherit;text-decoration:none;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  a.card:hover{transform:translateY(-3px);border-color:#d6cdbd;box-shadow:0 24px 44px -26px rgba(27,36,48,.4)}
+  a.card:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+  .tag{
+    align-self:flex-start;padding:4px 9px;border-radius:99px;
+    font-size:11px;font-weight:700;letter-spacing:.03em;
+    background:#eef4ff;color:var(--blue-deep);
+  }
+  .tag.orange{background:#fdf0e8;color:#b84408}
+  .tag.violet{background:#f1eefc;color:#5a4aa8}
+  .tag.teal{background:#e6f6f1;color:#067a5c}
+  a.card h3{font-family:var(--serif);font-size:22px;font-weight:700;line-height:1.3;margin:14px 0 8px}
+  a.card p{flex:1;margin:0 0 18px;font-size:13.5px;line-height:1.8;color:var(--ink2)}
+  .cta{font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--blue-deep)}
+  .glow{
+    position:absolute;right:-24px;top:-24px;width:110px;height:110px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #e9f0ff, rgba(233,240,255,0) 70%);
+    pointer-events:none;
+  }
+  .placeholder{
+    display:flex;flex-direction:column;justify-content:center;
+    padding:22px;border:1px dashed #cfc7b7;border-radius:var(--radius);
+    color:var(--muted);background:rgba(255,253,248,.45);
+    font-size:13.5px;line-height:1.8;
+  }
+  .placeholder b{display:block;font-family:var(--serif);font-size:19px;color:var(--ink2);margin-bottom:4px}
+
+  footer{
+    margin-top:54px;padding-top:18px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;
+    font-size:12px;color:var(--muted);
+  }
+
+  @media (max-width:640px){
+    .page{padding:36px 18px 56px}
+    .lede{font-size:15px}
+    section{margin-top:36px}
+    a.card{padding:20px 20px 16px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="eyebrow">互动数理 · 拖动理解</div>
+    <h1>数理互动题</h1>
+    <p class="lede">
+      把几何和物理题，变成<b>能拖、能看</b>的页面。<br>
+      先放两道题：一道几何、一道物理；后面慢慢加。
+    </p>
+  </header>
+
+  <main>
+    <section>
+      <div class="sec-head"><h2>互动演示</h2><span>打开后拖动图形</span></div>
+      <div class="grid">
+        <a class="card" href="angle-bisector.html">
+          <span class="glow"></span>
+          <span class="tag">几何 · 动点</span>
+          <h3>角平分线上的动点 P</h3>
+          <p>在 Rt△ACB 中，拖动角平分线 l 上的点 P，观察 |AP − BP| 的变化，用对称点 A′ 解释最大值为什么是 2。</p>
+          <span class="cta">打开互动演示 →</span>
+        </a>
+        <a class="card" href="water-laser-demo/index.html">
+          <span class="glow"></span>
+          <span class="tag teal">物理 · 光的反射与折射</span>
+          <h3>激光射向水面</h3>
+          <p>一束红色激光斜射向水面，反射光在墙上形成 A 点，折射光在水中形成 B 点。改变水面高度 h 和入射角 i，观察两个光点怎样移动，再判断原题选项。</p>
+          <span class="cta">打开互动演示 →</span>
+        </a>
+        <div class="placeholder">
+          <b>更多互动题正在整理</b>
+          物理的力学、电学，几何的折叠、最值……都会按“拖动一下就能看懂”的方式陆续加进来。
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>数理互动题 · 静态网页，无需登录</span>
+    <span>互动演示建议用电脑或平板打开</span>
+  </footer>
+
+</div>
+</body>
+</html>
